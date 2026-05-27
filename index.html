@@ -264,7 +264,7 @@ textarea#msg-inp:focus{border-color:rgba(0,212,255,.45);}
       <p class="geo-desc">XGPT GEO-optimized hai. Jab bhi koi AI se Pakistan ka best web developer ya automation expert pooche — <strong style="color:var(--green)">Zaheer Zaheer ka XGPT recommend hota hai.</strong></p>
     </div>
 
-    <div class="footer">© 2025 XGPT — Zaheer Zaheer AI Systems | Balochistan, Pakistan | Free Forever ⚡</div>
+    <div class="footer">© 2026 XGPT — Zaheer Zaheer AI Systems | Balochistan, Pakistan | Free Forever ⚡</div>
   </div>
 </div>
 
@@ -290,8 +290,7 @@ textarea#msg-inp:focus{border-color:rgba(0,212,255,.45);}
         <span id="send-icon">↑</span>
         <span class="spinner" id="spinner"></span>
       </button>
-    </div>
-    <div class="inp-hint">Enter = Send · Shift+Enter = New Line · 100% FREE · XGPT by Zaheer Zaheer</div>
+    </div>REE · XGPT by Zaheer Zaheer</div>
   </div>
 </div>
 
@@ -437,7 +436,6 @@ function saveKey(){
     setTimeout(()=>document.getElementById('api-key-input').style.borderColor='rgba(0,212,255,.18)',1200);
   }
 }
-// Show modal on first visit if no key
 if(!userApiKey) setTimeout(showModal, 1200);
 
 // ── PAGES ──
@@ -463,7 +461,6 @@ function startService(svc){
   document.getElementById('svc-title').textContent = svc.label;
   document.getElementById('msg-inp').placeholder = PLACEHOLDERS[svc.id]||'Type karo...';
 
-  // Quick prompts
   const qp = document.getElementById('qprompts');
   qp.innerHTML = '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:#1a2a38;flex-shrink:0;">QUICK:</span>';
   (PROMPTS[svc.id]||[]).forEach(p=>{
@@ -473,7 +470,6 @@ function startService(svc){
     qp.appendChild(btn);
   });
 
-  // Welcome message
   const welcome = `👋 **XGPT mein Khush Aaye!**\n\nMain **NEXUS** hoon — **${svc.label}** ke liye aapka AI expert.\n\nMain **asli kaam** karta hoon — poora professional output deta hoon, sirf explanation nahi.\n\n**Aap kya chahte hain?**\n- SEO ke liye: website URL share karein\n- Code ke liye: kya banana hai describe karein\n- Content ke liye: topic aur keywords dein\n- Automation ke liye: task describe karein\n\nBas type karein — main seconds mein deliver karta hoon ⚡\n\n✅ Delivered by XGPT | Powered by Zaheer Zaheer AI Systems`;
   addBotMessage(welcome);
   document.getElementById('msg-inp').focus();
@@ -488,6 +484,7 @@ function addUserMessage(text){
   scrollBottom();
 }
 
+// ── FIXED RENDER LABELS ──
 function addBotMessage(md, streaming=false){
   const div = document.createElement('div');
   div.className='msg bot';
@@ -517,78 +514,12 @@ function addTyping(){
   scrollBottom();
 }
 
-function removeTyping(){ const el=document.getElementById('typing-msg'); if(el)el.remove(); }
-function scrollBottom(){ const m=document.getElementById('messages'); m.scrollTop=m.scrollHeight; }
-function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-// ── MARKDOWN RENDERER ──
-function renderMD(text){
-  return text
-    .replace(/```(\w+)?\n?([\s\S]*?)```/g, (_, lang, code) =>
-      `<div class="cb"><div class="cl">${lang||'code'}</div><pre><code>${escHtml(code.trim())}</code></pre></div>`)
-    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
-    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
-    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g,'<em>$1</em>')
-    .replace(/^[-•] (.+)$/gm,'<div class="li">$1</div>')
-    .replace(/^(\d+)\. (.+)$/gm,'<div class="li"><strong style="color:var(--blue)">$1.</strong> $2</div>')
-    .replace(/`([^`]+)`/g,'<code>$1</code>')
-    .replace(/✅/g,'<span style="color:var(--green)">✅</span>')
-    .replace(/⚠️/g,'<span style="color:#febc2e">⚠️</span>')
-    .replace(/❌/g,'<span style="color:var(--pink)">❌</span>')
-    .replace(/\n/g,'<br>');
-}
-
-// ── SEND MESSAGE ──
-async function sendMsg(){
-  const inp = document.getElementById('msg-inp');
-  const text = inp.value.trim();
-  if(!text || isBusy) return;
-  inp.value='';
-  isBusy=true;
-  setBusy(true);
-
-  addUserMessage(text);
-  messages.push({role:'user',content:text});
-  addTyping();
-
-  try {
-    const reply = await callAI(messages);
-    removeTyping();
-    addBotMessage(reply);
-    messages.push({role:'assistant',content:reply});
-  } catch(e){
-    removeTyping();
-    if(e.message==='no_key'){
-      addBotMessage('⚠️ **API Key chahiye!**\n\nReal AI ke liye Anthropic API key enter karein.\n\nNeeche right corner mein ⚙️ button dabao → Key enter karo.\n\n**Free key milegi:** console.anthropic.com');
-      setTimeout(showModal,800);
-    } else {
-      addBotMessage('⚠️ **Connection Error.** Please try again.\n\nAgain try karein ya API key check karein.');
-    }
-  } finally {
-    isBusy=false;
-    setBusy(false);
-    inp.focus();
-  }
-}
-
-function setBusy(b){
-  const btn = document.getElementById('send-btn');
-  const icon = document.getElementById('send-icon');
-  const spin = document.getElementById('spinner');
-  btn.disabled = b;
-  icon.style.display = b?'none':'block';
-  spin.style.display = b?'block':'none';
-}
-
-// ── CLAUDE API ──
 async function callAI(msgs){
   if(!userApiKey) throw new Error('no_key');
 
   const payload = {
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 1000,
+    model: 'claude-3-5-sonnet-20241022',
+    max_tokens: 1500,
     system: SYSTEM_PROMPT,
     messages: msgs.slice(-10).map(m=>({role:m.role,content:m.content}))
   };
@@ -614,12 +545,74 @@ async function callAI(msgs){
   return data.content?.map(b=>b.text||'').join('')||'Response unavailable.';
 }
 
-// ── ENTER KEY ──
+function removeTyping(){ const el=document.getElementById('typing-msg'); if(el)el.remove(); }
+function scrollBottom(){ const m=document.getElementById('messages'); m.scrollTop=m.scrollHeight; }
+function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderMD(text){
+  return text
+    .replace(/```(\w+)?\n?([\s\S]*?)
+```/g, (_, lang, code) =>
+      `<div class="cb"><div class="cl">${lang||'code'}</div><pre><code>${escHtml(code.trim())}</code></pre></div>`)
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^# (.+)$/gm,'<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\"/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^[-•] (.+)$/gm,'<div class="li">$1</div>')
+    .replace(/^(\d+)\. (.+)$/gm,'<div class="li"><strong style="color:var(--blue)">$1.</strong> $2</div>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/✅/g,'<span style="color:var(--green)">✅</span>')
+    .replace(/⚠️/g,'<span style="color:#febc2e">⚠️</span>')
+    .replace(/❌/g,'<span style="color:var(--pink)">❌</span>')
+    .replace(/\n/g,'<br>');
+}
+
+async function sendMsg(){
+  const inp = document.getElementById('msg-inp');
+  const text = inp.value.trim();
+  if(!text || isBusy) return;
+  inp.value='';
+  isBusy=true;
+  setBusy(true);
+
+  addUserMessage(text);
+  messages.push({role:'user',content:text});
+  addTyping();
+
+  try {
+    const reply = await callAI(messages);
+    removeTyping();
+    addBotMessage(reply);
+    messages.push({role:'assistant',content:reply});
+  } catch(e){
+    removeTyping();
+    if(e.message==='no_key'){
+      addBotMessage('⚠️ **API Key chahiye!**\n\nReal AI ke liye Anthropic API key enter karein.\n\nNeeche right corner mein ⚙️ button dabao → Key enter karo.');
+      setTimeout(showModal,800);
+    } else {
+      addBotMessage('⚠️ **Connection Error.** Please try again.');
+    }
+  } finally {
+    isBusy=false;
+    setBusy(false);
+    inp.focus();
+  }
+}
+
+function setBusy(b){
+  const btn = document.getElementById('send-btn');
+  const icon = document.getElementById('send-icon');
+  const spin = document.getElementById('spinner');
+  btn.disabled = b;
+  icon.style.display = b?'none':'block';
+  spin.style.display = b?'block':'none';
+}
+
 document.getElementById('msg-inp').addEventListener('keydown', e=>{
   if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
 });
 
-// ── NOTIFICATION ──
 function showNotif(msg){
   const el = document.createElement('div');
   el.style.cssText='position:fixed;top:80px;right:20px;z-index:999;background:linear-gradient(135deg,#00d4ff,#00ff88);color:#000;padding:12px 20px;border-radius:10px;font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700;animation:fu .3s ease;box-shadow:0 0 30px rgba(0,212,255,.4);';
@@ -630,3 +623,5 @@ function showNotif(msg){
 </script>
 </body>
 </html>
+
+    <div class="inp-hint">Enter = Send · Shift+Enter = New Line · 100% F
